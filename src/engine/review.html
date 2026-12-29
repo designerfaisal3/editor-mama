@@ -1,0 +1,49 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ভিডিও রিভিউ</title>
+<style>
+/*FONT*/
+:root{--main:#ff5a1f;--on:#fff;--bg:#141416;--card:#1f1f23;--line:#34343a;--tx:#f3f2f0;--dim:#a3a2a6}
+*{box-sizing:border-box;margin:0}html{background:var(--bg)}
+body{font:500 16px/1.5 "Hind",system-ui,sans-serif;color:var(--tx);max-width:1080px;margin:0 auto;padding:12px 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){body{grid-template-columns:auto minmax(320px,1fr);align-items:start;gap:24px;padding-top:24px}}
+#v{position:relative;margin:0 auto;border-radius:16px;overflow:hidden;background:#000;width:fit-content;touch-action:manipulation}
+video{display:block;max-width:100%;max-height:62dvh}@media(min-width:820px){video{max-height:80dvh}}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.drawing canvas{pointer-events:auto;touch-action:none;cursor:crosshair}.drawing #v{outline:3px solid var(--main)}
+#big{position:absolute;inset:0;display:grid;place-items:center;background:none;border:0;color:#fff;padding:0;min-height:0}#big svg{width:72px;height:72px;padding:18px;background:rgba(0,0,0,.55);border-radius:50%}.playing #big svg,.drawing #big{display:none}
+button{font:700 16px/1.2 "Hind",system-ui,sans-serif;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:9px 14px;cursor:pointer}button:focus-visible,textarea:focus-visible,#bar:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.go{background:var(--main);color:var(--on);border-color:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1}
+#bar{position:relative;height:44px;cursor:pointer;touch-action:none}#bar i{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:9px;background:var(--line)}#fill{position:absolute;left:0;top:19px;height:6px;border-radius:9px;background:var(--main);width:0}#bar b{position:absolute;top:10px;width:8px;height:24px;margin-left:-4px;border-radius:5px;background:#ffd34d}
+#time{font-variant-numeric:tabular-nums;color:var(--dim);min-width:96px}
+textarea{width:100%;min-height:84px;font:500 16px/1.5 "Hind",system-ui,sans-serif;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;resize:vertical}textarea::placeholder{color:var(--dim)}
+h1{font-size:21px;line-height:1.35}p{color:var(--dim)}ul{list-style:none;padding:0;display:grid;gap:8px}li{display:flex;gap:10px;align-items:start;background:var(--card);border-radius:12px;padding:8px 8px 8px 10px}li button{min-height:38px;padding:5px 10px}li .t{color:var(--on);background:var(--main);border:0}li span{flex:1;padding-top:6px;overflow-wrap:anywhere}
+.sw{width:46px;padding:0;border-radius:50%}.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--tx)}#side{display:grid;gap:14px;min-width:0}[hidden]{display:none!important}#say{min-height:24px;color:var(--tx)}
+</style></head><body>
+<div><div id="v"><video id="vid" playsinline preload="auto"></video><canvas id="c"></canvas><button id="big" aria-label="চালান"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button></div>
+<div id="bar" role="slider" tabindex="0" aria-label="ভিডিওর সময়"><i></i><div id="fill"></div></div>
+<div class="row"><button id="bk" aria-label="এক ফ্রেম পিছনে">‹</button><button id="fw" aria-label="এক ফ্রেম সামনে">›</button><span id="time"></span><span class="grow"></span><button id="dr">দাগ দিন</button></div>
+<div class="row" id="tools" hidden style="margin-top:10px"><button class="sw" data-c="#ffd34d" style="background:#ffd34d" aria-label="হলুদ" aria-pressed="true"></button><button class="sw" data-c="#ff3b3b" style="background:#ff3b3b" aria-label="লাল" aria-pressed="false"></button><button class="sw" data-c="#3ddc84" style="background:#3ddc84" aria-label="সবুজ" aria-pressed="false"></button><span class="grow"></span><button id="un">শেষ দাগ মুছুন</button></div></div>
+<div id="side"><h1>কী বদলাতে হবে?</h1><p>ভিডিও থামান, দরকার হলে দাগ দিন, তারপর লিখুন।</p>
+<textarea id="tx" placeholder="যেমন: এই লেখাটা আরেকটু বড় করুন" aria-label="মন্তব্য"></textarea><button class="go" id="add">এই মুহূর্তে মন্তব্য যোগ করুন</button><ul id="ls"></ul><button class="go" id="send" hidden></button><div id="say" role="status"></div><textarea id="out" readonly hidden aria-label="সব মন্তব্য"></textarea></div>
+<script>
+const D=/*DATA*/{};const $=i=>document.getElementById(i),v=$('vid'),c=$('c'),x=c.getContext('2d'),KEY='bre-'+D.id;let N=[],S=[],cur=null,col='#ffd34d',draw=false,shown=null;
+v.src=D.src;const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),fmt=t=>bn(Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60).toFixed(1));
+try{N=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(N))}catch(e){}};
+function size(){const r=v.getBoundingClientRect(),k=devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;paint()}
+function paint(){x.clearRect(0,0,c.width,c.height);const L=S.length||cur?[...S,...(cur?[cur]:[])]:shown?shown.strokes:[];for(const s of L){x.strokeStyle=s.c;x.lineWidth=c.width/90;x.lineCap=x.lineJoin='round';x.beginPath();s.p.forEach((q,i)=>x[i?'lineTo':'moveTo'](q[0]*c.width,q[1]*c.height));if(s.p.length===1)x.lineTo(s.p[0][0]*c.width+.1,s.p[0][1]*c.height);x.stroke()}}
+const seek=t=>{v.currentTime=Math.max(0,Math.min((v.duration||D.dur)-.02,t))};
+function tick(){$('fill').style.width=100*v.currentTime/(v.duration||D.dur)+'%';$('time').textContent=fmt(v.currentTime)+' / '+fmt(v.duration||D.dur);$('bar').setAttribute('aria-valuenow',v.currentTime.toFixed(1));const n=v.paused?N.find(n=>Math.abs(n.t-v.currentTime)<.06):null;if(n!==shown){shown=n;paint()}if(!v.paused)requestAnimationFrame(tick)}
+v.onplay=()=>{document.body.classList.add('playing');mode(false);S=[];paint();tick()};v.onpause=()=>{document.body.classList.remove('playing');tick()};v.onseeked=tick;v.onloadedmetadata=()=>{size();tick()};addEventListener('resize',size);
+const toggle=()=>v.paused?v.play():v.pause();$('big').onclick=toggle;v.onclick=toggle;
+function mode(on){draw=on;document.body.classList.toggle('drawing',on);$('tools').hidden=!on;$('dr').textContent=on?'দাগ শেষ':'দাগ দিন';if(on)v.pause()}
+$('dr').onclick=()=>mode(!draw);$('un').onclick=()=>{S.pop();paint()};document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{col=b.dataset.c;document.querySelectorAll('.sw').forEach(q=>q.setAttribute('aria-pressed',q===b))});
+const pt=e=>{const r=c.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]};
+c.onpointerdown=e=>{if(!draw)return;c.setPointerCapture(e.pointerId);cur={c:col,p:[pt(e)]};paint()};c.onpointermove=e=>{if(cur){cur.p.push(pt(e));paint()}};c.onpointerup=c.onpointercancel=()=>{if(cur){S.push(cur);cur=null;paint()}};
+const bs=e=>{const r=$('bar').getBoundingClientRect();v.pause();seek((e.clientX-r.left)/r.width*(v.duration||D.dur))};let dn=false;$('bar').onpointerdown=e=>{dn=true;$('bar').setPointerCapture(e.pointerId);S=[];paint();bs(e)};$('bar').onpointermove=e=>dn&&bs(e);$('bar').onpointerup=()=>dn=false;
+$('bar').onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){v.pause();seek(v.currentTime+k*.5);e.preventDefault()}};$('bk').onclick=()=>{v.pause();seek(v.currentTime-1/30)};$('fw').onclick=()=>{v.pause();seek(v.currentTime+1/30)};
+$('add').onclick=()=>{const t=$('tx').value.trim();if(!t&&!S.length){$('say').textContent='আগে কিছু লিখুন বা দাগ দিন।';$('tx').focus();return}v.pause();N.push({t:+v.currentTime.toFixed(2),text:t,strokes:S});N.sort((a,b)=>a.t-b.t);S=[];$('tx').value='';mode(false);$('say').textContent='';list();keep()};
+function where(n){const w=D.words.findIndex(w=>n.t>=w[1]-.05&&n.t<w[2]+.15),s=D.scenes.filter(s=>n.t>=s[1]&&n.t<s[2]).map(s=>s[0]);let o='['+n.t.toFixed(2)+'s';if(w>=0)o+=' w'+w+' "'+D.words[w][0]+'"';if(s.length)o+=' scene:'+s.join('+');if(n.strokes.length){const p=n.strokes.flatMap(s=>s.p),X=p.map(q=>q[0]),Y=p.map(q=>q[1]),f=z=>Math.round(z*100);o+=` marked x${f(Math.min(...X))}-${f(Math.max(...X))}% y${f(Math.min(...Y))}-${f(Math.max(...Y))}%`}return o+'] '+(n.text||'(দাগ দেখুন)')}
+function list(){$('ls').innerHTML='';document.querySelectorAll('#bar b').forEach(b=>b.remove());N.forEach((n,i)=>{const li=document.createElement('li'),t=document.createElement('button'),s=document.createElement('span'),d=document.createElement('button');t.className='t';t.textContent=fmt(n.t);t.onclick=()=>{v.pause();S=[];seek(n.t);v.scrollIntoView({block:'nearest'})};s.textContent=(n.text||'')+(n.strokes.length?(n.text?'  ':'')+'(দাগ আছে)':'');d.textContent='মুছুন';d.onclick=()=>{N.splice(i,1);shown=null;list();keep();paint()};li.append(t,s,d);$('ls').append(li);const b=document.createElement('b');b.style.left=100*n.t/(v.duration||D.dur)+'%';$('bar').append(b)});$('send').hidden=!N.length;$('send').textContent=(D.serve?'মন্তব্য পাঠান':'সব মন্তব্য কপি করুন')+' ('+bn(N.length)+')'}
+$('send').onclick=async()=>{const text='Reel review: '+D.id+'\n'+N.map(where).join('\n');if(D.serve){try{const r=await fetch('/notes',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:D.id,notes:N,text})});if(!r.ok)throw 0;$('say').textContent='পাঠানো হয়েছে। এখন Claude কে বলুন: মন্তব্য দেখো।';return}catch(e){}}
+try{await navigator.clipboard.writeText(text);$('say').textContent='কপি হয়েছে। এখন Claude চ্যাটে পেস্ট করুন।'}catch(e){$('out').hidden=false;$('out').value=text;$('out').focus();$('out').select();$('say').textContent='নিচের লেখাটা কপি করে Claude চ্যাটে পেস্ট করুন।'}};
+list();
+</script></body></html>

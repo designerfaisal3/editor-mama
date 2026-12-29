@@ -1,0 +1,14 @@
+{"color": "#FF5A1F", "ratio": "9:16", "font": "anek", "tail": 1.6,
+ "captions": {"style": "pill"},
+ "scenes": [
+  {"type": "pop", "at": "w3", "until": "w6e", "icon": "eye-off", "label": "০ ভিউ?"},
+  {"type": "behind", "at": "w9-0.05", "until": "w13e", "text": "৩ সেকেন্ড"},
+  {"type": "full", "at": "cut2", "until": "cut3", "ground": "main", "lines": [{"t": "মাত্র", "size": "m"}, {"t": "৩টা", "size": "xl", "at": "w17"}, {"t": "কাজ করুন", "size": "l", "at": "w18"}], "enter": "cut"},
+  {"type": "card", "at": "cut3", "until": "cut6", "graphic": "list", "ground": "ink", "title": "ভিউ বাড়ানোর *৩ কাজ*", "items": [{"t": "শক্তিশালী শুরু", "icon": "zap", "at": "w22-0.1"}, {"t": "বিরতি কাটুন", "icon": "scissors", "at": "w29"}, {"t": "স্ক্রিনে লেখা", "icon": "captions", "at": "w33"}]},
+  {"type": "stack", "at": "w36", "until": "w41e", "lines": ["অনেকেই", {"t": "*শব্দ বন্ধ*"}, "রেখে ভিডিও দেখে"]},
+  {"type": "end", "at": "w46e", "until": "end", "text": "আজই একটা|*ভিডিও* বানান", "handle": "@yourpage", "ground": "main"}],
+ "fx": [
+  {"type": "shake", "at": "w9"},
+  {"type": "puddle", "at": "cut2"},
+  {"type": "leak", "at": "cut6"},
+  {"type": "whip", "at": "cut7"}]}

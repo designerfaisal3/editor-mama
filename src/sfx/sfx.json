@@ -1,0 +1,77 @@
+{
+ "whoosh_soft": {
+  "peak": 0.24,
+  "db": -17,
+  "use": "a graphic or full-screen type arriving"
+ },
+ "whoosh_fast": {
+  "peak": 0.13,
+  "db": -14,
+  "use": "whip transition"
+ },
+ "swipe": {
+  "peak": 0.09,
+  "db": -20,
+  "use": "a card or tag sliding"
+ },
+ "pop": {
+  "peak": 0.02,
+  "db": -13,
+  "use": "an icon or chat bubble"
+ },
+ "tick": {
+  "peak": 0.003,
+  "db": -19,
+  "use": "a list line landing"
+ },
+ "typing": {
+  "peak": 0.02,
+  "db": -20,
+  "use": "text being typed"
+ },
+ "count": {
+  "peak": 0.0,
+  "db": -21,
+  "use": "a number counting up"
+ },
+ "ding": {
+  "peak": 0.004,
+  "db": -18,
+  "use": "the right answer, a tick mark"
+ },
+ "thud": {
+  "peak": 0.012,
+  "db": -13,
+  "use": "key phrase landing"
+ },
+ "boom": {
+  "peak": 0.02,
+  "db": -13,
+  "use": "giant word behind the speaker"
+ },
+ "impact": {
+  "peak": 0.008,
+  "db": -12,
+  "use": "camera shake"
+ },
+ "ripple": {
+  "peak": 0.012,
+  "db": -13,
+  "use": "puddle transition"
+ },
+ "shimmer": {
+  "peak": 0.32,
+  "db": -20,
+  "use": "light leak"
+ },
+ "shutter": {
+  "peak": 0.004,
+  "db": -18,
+  "use": "b-roll picture, flash"
+ },
+ "riser": {
+  "peak": 1.18,
+  "db": -19,
+  "use": "building up to a reveal; ends exactly on the event"
+ }
+}

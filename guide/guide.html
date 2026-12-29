@@ -1,0 +1,37 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>এডিটর মামা: গাইড</title><style>
+@font-face{font-family:A;src:url(../src/fonts/anek-bengali.woff2);font-weight:100 800;unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}@font-face{font-family:A;src:url(../src/fonts/anek-latin.woff2);font-weight:100 800;unicode-range:U+0000-00FF,U+2000-200B,U+200E-206F,U+2190-21FF}
+@font-face{font-family:H;src:url(../src/fonts/hind-bengali-500.woff2);font-weight:400;unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}@font-face{font-family:H;src:url(../src/fonts/hind-latin-500.woff2);font-weight:400}@font-face{font-family:H;src:url(../src/fonts/hind-bengali-700.woff2);font-weight:700;unicode-range:U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}@font-face{font-family:H;src:url(../src/fonts/hind-latin-700.woff2);font-weight:700}
+@page{size:A4;margin:15mm 18mm 14mm}*{box-sizing:border-box}body{font:400 11.5pt/1.62 H;color:#1f1d1b;margin:0}h1{font:800 38pt/1.1 A;margin:0}h1+p{font:600 17pt/1.4 A;margin:2mm 0 0;color:#5b554e}h2{font:800 19pt/1.3 A;margin:6.5mm 0 2mm;break-after:avoid}h3{font:700 13.5pt/1.4 A;margin:4mm 0 1mm;break-after:avoid}p{margin:0 0 2.5mm}ol,ul{margin:0 0 3mm;padding-left:7mm}li{margin:0 0 1.6mm;break-inside:avoid}
+.top{background:#ffc93c;margin:0 0 5mm;padding:6mm 8mm 5mm;border-radius:4mm}h1,h2,h3,.top p,th{word-spacing:.14em}.say{background:#f4f1ea;border-radius:3mm;padding:3mm 4.5mm;margin:0 0 2.2mm;break-inside:avoid}code{font:10.5pt/1.5 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;background:#f4f1ea;border-radius:1.2mm;padding:.3mm 1.4mm;overflow-wrap:anywhere}table{border-collapse:collapse;width:100%;break-inside:auto}td,th{text-align:left;vertical-align:top;padding:1.8mm 3mm 1.8mm 0;border-bottom:.3mm solid #ddd6ca}th{font:700 11.5pt A}tr{break-inside:avoid}td:first-child{width:36%;font-weight:700}b{font-weight:700}
+</style></head><body>
+<div class="top"><h1>এডিটর মামা</h1><p>কাঁচা ভিডিও দিন, রেডি রিল নিন। শুরু করার গাইড</p></div>
+<p>মোবাইলে তোলা কাঁচা ভিডিও দিন, এডিটর মামা সেটা কেটে, ক্যাপশন বসিয়ে, গ্রাফিক্স আর সাউন্ড দিয়ে পোস্ট করার মতো রিল বানিয়ে দেবে। আপনি শুধু বাংলায় বলবেন কী চান। বাকি কাজ Claude করবে।</p>
+<h2>যা যা লাগবে</h2>
+<ul><li>Claude এর পেইড প্ল্যান। ফ্রি প্ল্যানে দরকারি ফাইলগুলো নামে না।</li><li>Mac বা Windows কম্পিউটার, অন্তত ৮ GB RAM আর প্রায় ৩ GB খালি জায়গা।</li><li>Claude Desktop অ্যাপ (<code>claude.com/download</code>) আর Python 3.9 বা নতুন ভার্সন (<code>python.org</code> থেকে ফ্রি)। Google Chrome থাকলে ভালো।</li><li>প্রথমবার সেটআপের জন্য ইন্টারনেট।</li></ul>
+<h2>ইনস্টল করুন</h2>
+<h3>কম্পিউটারে, Claude Code দিয়ে (এটাই সবচেয়ে ভালো)</h3>
+<p>Claude Desktop অ্যাপের <b>Code</b> ট্যাবে করবেন। সাধারণ চ্যাট থেকে ইনস্টল হয় না।</p>
+<ol><li><code>Editor-Mama-Pack.zip</code> ফাইলে ডাবল ক্লিক করুন। একটা ফোল্ডার খুলবে।</li><li>Claude Desktop এ <b>Code</b> ট্যাবে যান, আর ওই ফোল্ডারটা বেছে নিন।</li><li>লিখুন:<div class="say" style="margin-top:1.5mm">install.py চালিয়ে এডিটর মামা ইনস্টল করেন</div></li><li>Claude অনুমতি চাইলে দিন। যা যা দরকার নিজেই নামাবে, কয়েক মিনিট লাগে। শেষে <b>ready</b> লেখা দেখলে কাজ শেষ।</li><li>Code ট্যাবে <b>নতুন একটা সেশন</b> খুলুন। আপডেট আসলেও ঠিক একইভাবে ইনস্টল করবেন।</li></ol>
+<h3>Claude অ্যাপ বা ওয়েবসাইটে</h3>
+<ol><li>claude.ai খুলে <b>Customize → Skills</b> এ যান। <b>+</b> চাপুন, তারপর <b>Create skill → Upload a skill</b> দিয়ে <code>editor-mama.zip</code> আপলোড করুন। বাঁ পাশে Customize না থাকলে <b>Plugins → Add</b> দেখুন।</li><li><b>Settings → Capabilities</b> এ ফাইল তৈরি ও কোড চালানোর অপশন চালু রাখুন।</li><li>একই জায়গায় <code>github.com</code> আর <code>githubusercontent.com</code> সাইট দুটোর অনুমতি দিন। এগুলো ছাড়া বাংলা কথা চেনার ফাইল নামবে না।</li></ol>
+<h2 style="break-before:page;margin-top:0">প্রথম রিল বানান</h2>
+<p>ভিডিওটা দিন আর সাধারণ ভাষায় বলুন। যেমন:</p>
+<div class="say">মামা, এই ভিডিওটা এডিট করে ৩০ সেকেন্ডের রিল বানিয়ে দেন। মেইন কালার নীল, #1E6BFF।</div>
+<div class="say">এটা আমার মেয়ের জন্মদিনের ভিডিও। সুন্দর মুহূর্তগুলো নিয়ে একটা রিল করেন, হালকা মিউজিক দেন।</div>
+<div class="say">শান্ত স্টাইলে করেন, ক্যাপশন ছোট রাখেন। আমার গান music.mp3 ব্যবহার করেন।</div>
+<p>Claude আগে কথাগুলো পড়বে, ভুল আর ফাঁকা জায়গা বাদ দেবে, সবচেয়ে জোরালো কথাটা শুরুতে আনবে, তারপর রিল বানাবে। ৩০ সেকেন্ডের রিল তৈরি হতে সাধারণত কয়েক মিনিট লাগে।</p>
+<h2>বদলাতে চাইলে</h2>
+<p>বলুন: <b>“ফিডব্যাক পেজ খোলেন”</b>। একটা পেজে ভিডিওটা চলবে।</p>
+<ol><li>যেখানে সমস্যা, সেখানে ভিডিও থামান।</li><li><b>দাগ দিন</b> চেপে ছবির ওপর গোল দাগ দিন।</li><li>কী চান লিখুন, যেমন “এই লেখাটা আরেকটু বড় করুন”।</li><li><b>মন্তব্য পাঠান</b> চাপুন। বোতামে কপি লেখা থাকলে কপি করে Claude চ্যাটে পেস্ট করুন।</li></ol>
+<h2>ভালো ফল পেতে যেভাবে ভিডিও তুলবেন</h2>
+<ul><li>ফোন খাড়া করে ধরুন।</li><li>মাথার ওপর একটু ফাঁকা জায়গা রাখুন। বড় লেখা ওখানেই বসে। জায়গা কম থাকলে আর পেছনের দেয়াল সাদামাটা হলে মামা ওপরের দিকটা একটু বাড়িয়ে নিতে পারে।</li><li>মুখে আলো ফেলুন, পেছনে জানালা রাখবেন না।</li><li>শান্ত জায়গায় কথা বলুন। ফ্যান বা রাস্তার শব্দে ক্যাপশনে ভুল বাড়ে।</li><li>ভুল হলে থামবেন না। একটু চুপ থেকে লাইনটা আবার বলুন, মামা আগেরটা বাদ দেবে। “ধুর, আবার বলি” বললেও মামা বুঝবে।</li></ul>
+<h2 style="break-before:page;margin-top:0">সমস্যা হলে</h2>
+<table><tr><th>কী হচ্ছে</th><th>কী করবেন</th></tr>
+<tr><td>ক্যাপশনে বানান ভুল</td><td>Claude কে ঠিক শব্দটা বলুন। পোস্ট করার আগে সব ক্যাপশন একবার পড়ে নিন, বিশেষ করে নাম, দাম আর ফোন নম্বর। আপনার ব্র্যান্ডের নাম বারবার ভুল হলে বলুন “এই বানানটা মনে রাখেন”।</td></tr>
+<tr><td>ফাইল নামছে না</td><td>ইন্টারনেট দেখুন। Claude অ্যাপে হলে ওপরের দুটো সাইটের অনুমতি দেওয়া আছে কি না দেখুন।</td></tr>
+<tr><td>Claude এডিটর মামাকে চিনছে না</td><td>Code ট্যাবে নতুন একটা সেশন খুলুন। তারপরও না হলে লিখুন “এডিটর মামা সেটআপ করেন”।</td></tr>
+<tr><td>লেখার পাশে মানুষের কিনারা খারাপ দেখায়</td><td>বলুন “লেখাটা মানুষের সামনে দেন”। খুব ভিড় বা অন্ধকার ঘরে এমন হতে পারে।</td></tr>
+<tr><td>কথা বেশি তাড়াহুড়ো লাগছে</td><td>বলুন “কথার মাঝে একটু বেশি বিরতি রাখেন”।</td></tr></table>
+<h2>মনে রাখবেন</h2>
+<ul><li>এডিটর মামা ফ্রি আর ওপেন সোর্স (MIT লাইসেন্স)। ব্যবহার করুন, বদলান, অন্যকে দিন, নিজের আর ক্লায়েন্টের যত খুশি ভিডিও বানিয়ে বিক্রি করুন। শুধু ফাইলের সাথে থাকা <code>LICENSE</code> আর <code>THIRD-PARTY.md</code> রেখে দেবেন।</li><li>গান, ছবি আর ভিডিওর মানুষের অনুমতি নেওয়া আপনার দায়িত্ব।</li><li>নতুন ভার্সন সব সময় এখানে পাবেন: <b>foyzulislam.me/shop</b></li><li>আটকে গেলে স্ক্রিনশটসহ ইমেইল করুন: <b>hey@foyzulislam.me</b></li><li>বানিয়েছেন ফয়জুল ইসলাম (Foyzul Islam)। এডিটর মামা Anthropic এর কোনো পণ্য নয়।</li></ul>
+</body></html>
