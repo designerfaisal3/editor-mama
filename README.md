@@ -19,7 +19,7 @@ Made by [Foyzul Islam](https://foyzulislam.me). Download the ready pack: **https
 
 1. Get the files. Either download `Editor-Mama-Pack.zip` from [the website](https://foyzulislam.me/shop/editor-mama.html) and unzip it, or get this repository:
    ```bash
-   git clone https://github.com/designerfaisal3/editor-mama-skill.git
+   git clone https://github.com/designerfaisal3/editor-mama.git
    ```
 2. Open the folder in the **Code** tab of the Claude Desktop app and write: `Run install.py and install Editor Mama`.
 3. When it says **ready**, start a new session, give it a video and write: `মামা, এই ভিডিওটা এডিট করে দেন`.
