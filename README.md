@@ -15,6 +15,8 @@ Made by [Foyzul Islam](https://foyzulislam.me). Download the ready pack: **https
 - Python 3.9 or newer
 - Internet for the first setup, which downloads the speech and person models (about 120 MB)
 
+**Works on:** Mac and Linux, with a paid Claude plan. Windows, Google Antigravity and Claude's Free plan are new and still being tested. Something not working? Email hey@foyzulislam.me
+
 ## Install
 
 1. Download `Editor-Mama-Pack.zip` from the page above and unzip it.
@@ -47,8 +49,6 @@ python3 build.py
 ```
 
 It writes `dist/Editor-Mama-Pack.zip`.
-
-**Works on:** Mac and Linux, with a paid Claude plan. Windows, Google Antigravity and Claude's Free plan are new and still being tested. Something not working? Email hey@foyzulislam.me
 
 ## Licence
 
