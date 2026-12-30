@@ -10,7 +10,7 @@ Made by [Foyzul Islam](https://foyzulislam.me). Download the ready pack: **https
 
 ## What you need
 
-- A paid Claude plan (best). Without one you can try Google Antigravity with a free Google account, or a chat on Claude's Free plan for short clips (files up to 30 MB). Both are new and not tested yet
+- A paid Claude plan (best). Without one you can try Google Antigravity with a free Google account, or a chat on Claude's Free plan for short clips (files up to 30 MB). Both are new and still being tested
 - A Mac or Windows computer with 8 GB RAM and about 3 GB free. It also runs on Linux
 - Python 3.9 or newer
 - Internet for the first setup, which downloads the speech and person models (about 120 MB)
@@ -48,9 +48,7 @@ python3 build.py
 
 It writes `dist/Editor-Mama-Pack.zip`.
 
-## Tested on
-
-Version 0.11 on a Mac (Apple silicon) with a paid Claude plan, and on Linux. **Not tested yet:** a real Windows computer, Google Antigravity, and a chat on Claude's Free plan. It is written for all three, so if you try one, please email how it goes: hey@foyzulislam.me.
+**Works on:** Mac and Linux, with a paid Claude plan. Windows, Google Antigravity and Claude's Free plan are new and still being tested. Something not working? Email hey@foyzulislam.me
 
 ## Licence
 
