@@ -81,7 +81,7 @@ if a.face:
 src = [i for p in cut["pieces"] for i in range(p["src"], p["src"] + p["n"])]; need = set(src) if a.all else set(map(int, a.frames.split(","))) if a.frames else set()      # --all and --frames are for wall.py
 for s in [] if need else resolve(a.proj)["scenes"]:
     if s["type"] in MASKED or s.get("order") == "mask": need |= {src[min(f, len(src) - 1)] for f in range(int(s["s"] * FPS), min(len(src), int(s["e"] * FPS) + 2))}
-D = P(a.proj, "matte"); os.makedirs(D, exist_ok=True); need = sorted(i for i in need if not os.path.exists(P(D, f"{i}.png")))
+D = P(a.proj, "matte"); os.path.isdir(D) or os.makedirs(P(D, "plain")); need = sorted(i for i in need if not os.path.exists(P(D, f"{i}.png")))
 if not need: print("masks: nothing new to do"); raise SystemExit
 k = min(1, 1080 / min(bw, bh)); sz = (round(bw * k / 2) * 2, round(bh * k / 2) * 2); fr = Frames(P(a.proj, cut.get("file", "base.mp4")), sz); fr2 = Frames(P(a.proj, cut.get("file", "base.mp4")), sz); t0 = time.time(); done = 0
 faces = jload(P(a.proj, "face.json"), {"pieces": [], "default": [.5, .36, .26]}); piece = {f: n for n, p in enumerate(cut["pieces"]) for f in range(p["src"], p["src"] + p["n"])}; runs = []

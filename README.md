@@ -40,6 +40,7 @@ A step-by-step guide in Bangla is inside the pack.
 | `src/NOTICE.md`, `src/BRAND.md` | The licence in plain words, and the rules for the name |
 | `install.py` | Installs or updates the skill for Claude Code and Antigravity |
 | `build.py` | Makes the download pack |
+| `tests/` | Checks for `wall.py` on drawn frames: `python3 tests/test_wall.py` |
 
 ## Build the pack yourself
 
@@ -64,6 +65,7 @@ Editor Mama is an independent project. It is not made, checked or endorsed by An
 
 ## Changes
 
+- **0.11.3** (30 Dec 2026): `wall.py` no longer crashes on a Mac, and says how a worker stopped when one does. The head keeps a clean outline: no notches or glow on a pale cap in front of a pale wall, no edge of a chair beside the head. `--undo` brings the first masks back too, so a second run gives the same picture as the first
 - **0.11.2** (30 Dec 2026): now under the AGPL-3.0 licence instead of MIT. The speaker stays on screen until the end card has covered them (there was a short empty moment), title lines no longer wait half finished
 - **0.11.1**: warns when words that are spoken are missing from the captions, the end card's main word stands out, no more two-row captions
 - **0.11.0**: finds the highlights: strong lines get a moment of their own and only the words that matter are coloured. Nine kinds of video, each with its own look, guessed by itself. Three commands instead of twelve. Only the parts of a clip that are used are prepared, in the background, so a long 4K phone recording is ready in minutes; a correction takes seconds. New scenes: quote, burst, two people, step, headline, notifications, app screen, prompt box, price. Works with Google Antigravity, and in a chat on Claude's Free plan. Colours of iPhone HDR clips are more exact
