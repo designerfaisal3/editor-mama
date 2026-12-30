@@ -15,11 +15,11 @@ If two lines are close, pick the more concrete one.
 আসসালামু আলাইকুম and "আজকে আমি কথা বলব..." (unless it is part of the channel's identity), false starts, the same point said twice (keep the better take), "মানে", "আসলে",
 "তো" when they carry nothing, apologies, and side stories the reel works without.
 
-`cut.py propose` marks a slip only when the same words come again after "ধুর", "সরি", "আবার বলি", "ভুল বললাম" and the like. "আবার বলি" can also be plain emphasis: if the first time was a whole, good line, keep
+`start.py` marks a slip only when the same words come again after "ধুর", "সরি", "আবার বলি", "ভুল বললাম" and the like. "আবার বলি" can also be plain emphasis: if the first time was a whole, good line, keep
 the better of the two.
 
 ## What stays
-- The breath before an important line. All pauses gone sounds like a machine. Use `"hold": 0.3` on a line that should sink in.
+- The breath before an important line. All pauses gone sounds like a machine. Use `hold 0.3` in cuts.txt on a line that should sink in.
 - Conditions and warnings ("সবার জন্য না", "ডাক্তারের পরামর্শ নিন", a price's terms). Cutting those changes what was said.
 - Enough of the joke, or of the sadness.
 

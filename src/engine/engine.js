@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only. Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 // engine.js: every visual is a pure function of time. RE.seek(t) draws the two overlay layers and says how the
 // speaker video should sit in the frame; scripts/render.py does the pixel work (cutout, warp, shake, light leak).
 //   back  : graphics that touch the speaker (behind the head, around the shrunken card, full-screen type)
@@ -12,17 +13,19 @@
     expo: x => { x = clamp(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); },
   };
   // closed-form damped spring 0 -> 1. f = speed (Hz), z = damping (1 = no overshoot)
+  const still = x => Math.abs(1 - x) < .002 ? 1 : x;      // arrived: from here on the picture is the same and needn't be captured again
+  const slow = t => Math.round(t * 15) / 15;              // for drifts nobody can see step: half the captures
   const spring = (t, t0, f = 2.4, z = .62) => {
     const x = t - t0; if (x <= 0) return 0;
-    const w = 2 * Math.PI * f; if (z >= 1) return 1 - Math.exp(-w * x) * (1 + w * x);
-    const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + z * w / wd * Math.sin(wd * x));
+    const w = 2 * Math.PI * f; if (z >= 1) return still(1 - Math.exp(-w * x) * (1 + w * x));
+    const wd = w * Math.sqrt(1 - z * z); return still(1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + z * w / wd * Math.sin(wd * x)));
   };
   const seg = new Intl.Segmenter('bn', {granularity: 'grapheme'});
   const graphemes = s => [...seg.segment(s)].map(x => x.segment);
   const bn = n => String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
   const norm = s => s.normalize('NFC').replace(/[\s।,?!:;.'"“”‘’()\-–—]/g, '');
   const el = (tag, css, parent, html) => { const e = document.createElement(tag); if (css) Object.assign(e.style, css); if (html != null) e.innerHTML = html; if (parent) parent.appendChild(e); return e; };
-  const RE = window.RE = {clamp, span, lerp, ease, spring, graphemes, bn, norm, el, scenes: {}, graphics: {}};
+  const RE = window.RE = {clamp, span, lerp, ease, spring, slow, graphemes, bn, norm, el, scenes: {}, graphics: {}};
   let P, W, H, U, list = [], back, front, cap;
 
   RE.scene = (name, def) => { RE.scenes[name] = def; };
@@ -109,16 +112,45 @@
     return {...st, back: layer(back), front: layer(front)};
   };
   // box of what is visible on a layer, and a signature so the renderer can reuse an unchanged capture
-  function layer(root) {
-    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    for (const n of root.querySelectorAll('.bb')) { const r = n.getBoundingClientRect(); if (!r.width || !r.height) continue;
-      const m = +(n.dataset.m || 30) * U; x0 = Math.min(x0, r.left - m); y0 = Math.min(y0, r.top - m); x1 = Math.max(x1, r.right + m); y1 = Math.max(y1, r.bottom + m); }
-    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
-    if (x1 <= x0 || y1 <= y0) return null;
-    let h = 5381; const s = root.innerHTML; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0;
-    return {box: [x0, y0, x1 - x0, y1 - y0], sig: h + ':' + s.length};
+  const showing = root => [...root.children].flatMap(n => n.classList.contains('cap') ? [...n.children] : [n]).filter(n => n.style.display !== 'none');
+  const even = (x0, y0, x1, y1) => { x0 = Math.max(0, 2 * Math.floor(x0 / 2)); y0 = Math.max(0, 2 * Math.floor(y0 / 2)); x1 = Math.min(W, 2 * Math.ceil(x1 / 2)); y1 = Math.min(H, 2 * Math.ceil(y1 / 2)); return x1 <= x0 || y1 <= y0 ? null : [x0, y0, x1 - x0, y1 - y0]; };      // even, so a half-size draft lands on whole pixels
+  const join = (a, b) => a && b ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : a || b;
+  const spread = (r, m) => r.width && r.height ? [r.left - m, r.top - m, r.right + m, r.bottom + m] : null;
+  function part(v) { let q = null; for (const n of v.classList.contains('bb') ? [v] : v.querySelectorAll('.bb')) q = join(q, spread(n.getBoundingClientRect(), +(n.dataset.m || 30) * U)); return q; }
+  function layer(root) {      // only what is showing: hidden scenes and waiting captions cost nothing
+    let q = null, h = 5381, len = 0;
+    for (const v of showing(root)) { const s = v.outerHTML; len += s.length; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; q = join(q, part(v)); }
+    const box = q && even(...q); return box ? {box, sig: h + ':' + len} : null;
   }
-  RE.only = which => { back.style.visibility = which === 'back' ? 'visible' : 'hidden'; front.style.visibility = which === 'front' ? 'visible' : 'hidden'; };
+  // what moved since the last capture of the back layer. Only that rectangle is captured again. null = capture all of it
+  let was = null;
+  RE.moved = () => { const live = showing(back), now = new Map(); let q = null, same = was && was.live.length === live.length && live.every((n, i) => n === was.live[i]);
+    const see = n => { const r = n.getBoundingClientRect(), k = (n.getAttribute('style') || '') + (n.childElementCount ? '' : n.textContent); now.set(n, [k, [r.left, r.top, r.right, r.bottom]]); const o = was && was.now.get(n);
+      if (!o) same = false; else if (o[0] !== k || o[1].some((x, i) => x !== now.get(n)[1][i])) { const own = o[0] !== k; q = join(q, join(spread({left: o[1][0], top: o[1][1], right: o[1][2], bottom: o[1][3], width: 1, height: 1}, 110 * U), spread(r, 110 * U)));
+        if (own) for (const c of n.querySelectorAll('*')) q = join(q, spread(c.getBoundingClientRect(), 110 * U)); }
+      for (const c of n.children) see(c); };
+    live.forEach(see); was = {live, now}; return same && q ? even(...q) : null; };
+  // many moments in one picture: captions change in most frames but are small, so copies of them are laid out on one sheet and captured together
+  RE.sheets = times => {
+    let sh = document.getElementById('sheet'); if (!sh) { sh = el('div', null, back.parentNode); sh.id = 'sheet'; sh.className = 'layer'; } sh.textContent = '';
+    const pages = [], seen = {}, out = []; let page = null, y = 0;
+    for (const t of times) { const st = RE.seek(t), at = {};
+      for (const [k, root] of [['back', back], ['front', front]]) { const b = st[k]; if (!b) continue; const [bx, by, w, h] = b.box, id = k + b.sig + b.box;
+        const live = showing(root), put = (x, y0, ww, hh, nodes) => { if (!page || y + hh > H) { page = el('div', {position: 'absolute', inset: 0, display: 'none'}, sh); pages.push(page); y = 0; }
+          const c = el('div', {position: 'absolute', left: 0, top: y + 'px', width: ww + 'px', height: hh + 'px', overflow: 'hidden'}, page), f = el('div', {position: 'absolute', left: -x + 'px', top: -y0 + 'px', width: W + 'px', height: H + 'px'}, c);
+          for (const n of nodes) f.appendChild(n.cloneNode(true)); y += hh; page._h = y; return [pages.length - 1, y - hh, ww, hh, x, y0]; };
+        if (live.some(n => n.querySelector('img,canvas,video'))) continue;
+        if (!seen[id] && k === 'front' && h > H * .25 && live.length > 1) {      // a sticker up there and a caption down here: two small pictures instead of one tall one
+          const ps = live.map(n => { const q = part(n); return [n, q && even(...q)]; }).filter(p => p[1]).sort((a, b) => a[1][1] - b[1][1]); if (ps.every((p, i) => !i || p[1][1] >= ps[i - 1][1][1] + ps[i - 1][1][3]) && ps.reduce((a, p) => a + p[1][3], 0) < H * .5) seen[id] = ps.map(([n, b]) => put(...b, [n])); }
+        if (!seen[id] && h > H * .4) continue;      // big ones are captured by themselves
+        if (!seen[id]) seen[id] = [put(bx, by, w, h, live)];
+        at[k] = seen[id]; }
+      out.push([st, at]); }
+    return {out, pages: pages.map(p => p._h)};
+  };
+  RE.sheet = n => { back.style.visibility = front.style.visibility = 'hidden'; const sh = document.getElementById('sheet'); sh.style.visibility = 'visible'; [...sh.children].forEach((p, i) => p.style.display = i === n ? '' : 'none'); };
+  RE.capGroups = () => (cap.groups || []).map(g => [g.in, g.off, g.hid, g.w.map(w => [w.w, w.s, w.e, w.i])]);      // render.py: which words belong to which stretch
+  RE.only = which => { const sh = document.getElementById('sheet'); if (sh) sh.style.visibility = 'hidden'; back.style.visibility = which === 'back' ? 'visible' : 'hidden'; front.style.visibility = which === 'front' ? 'visible' : 'hidden'; };
   // where the dots of র ড় ঢ় য় are on screen. Hidden, they turn the letter into ব ড ঢ য
   const ctx = document.createElement('canvas').getContext('2d');
   RE.foot = ln => { const m = el('span', {display: 'inline-block', width: 0, height: 0}, ln), y = m.getBoundingClientRect().bottom; m.remove(); return y; };      // the line the letters stand on

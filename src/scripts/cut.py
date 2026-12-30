@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """cut.py: decide what stays, by word number, never by guessing seconds.
 
   python3 scripts/cut.py propose reels/x      # fixes.txt applied, cuts.json written: one line per spoken line, likely retakes dropped
@@ -9,7 +11,8 @@
 fixes.txt, one per line:   12 শব্দ        word 12 is really this
                            13-14 শব্দ     words 13 and 14 are really this one word (or several: time is shared out)
                            15 x           not a word, leave it out of the captions
-cuts.json "keep" is the play order. A line can be split (0-4, 9-12) or moved. "drop": true leaves it out.
+cuts.txt, the short way to choose:  12-20   one range of words per line, in the order it should play. "12-20 hold 0.4" holds the end a little longer. "also 43-47": not played, but needed for a `blooper`.
+cuts.json "keep" is the same with every line's text. "keep" is the play order. A line can be split (0-4, 9-12) or moved. "drop": true leaves it out.
 """
 import argparse, difflib, re
 from bre import *
@@ -19,7 +22,8 @@ NFC = lambda q: q.replace("\u09af\u09bc", "\u09df").replace("\u09a1\u09bc", "\u0
 a = argparse.ArgumentParser(); a.add_argument("cmd", choices=["propose", "apply"]); a.add_argument("proj"); a.add_argument("--preview", action="store_true"); a = a.parse_args()
 W = jload(P(a.proj, "words.json")); words = W["words"]; key = lambda q: re.sub(r"[^\u0980-\u09ffA-Za-z0-9]", "", q)
 
-blank = set()
+CL = re.compile(r"(?:[\u0985-\u09b9\u09ce\u09dc-\u09df]\u09bc?(?:\u09cd[\u0995-\u09b9]\u09bc?)*)[\u09be-\u09cc\u0981-\u0983\u09d7]*|.")                     # one Bangla letter with everything that belongs to it
+blank = set(); doubt = []
 def fixed():
     """raw words with fixes.txt applied. A joined word keeps the first id; ids never shift, so cuts.json stays valid."""
     ws = {w["i"]: dict(w, parts=None) for w in words}; f = P(a.proj, "fixes.txt")
@@ -33,12 +37,12 @@ def fixed():
             for n in range(i, j + 1): ws[n]["parts"] = []
             tot = sum(len(z) + 1 for z in q) or 1; parts = []
             for z in q: d = (e - s) * (len(z) + 1) / tot; parts.append({"w": z, "s": s, "e": s + d}); s += d
-            ws[i]["parts"] = parts
+            ws[i]["parts"] = parts; heard = " ".join(ws[n]["w"] for n in range(i, j + 1)); n0, n1 = len(CL.findall(key(heard))), sum(len(CL.findall(key(z))) for z in q)
+            if n0 - n1 >= 3 and n1 < n0 * .62 and not all(key(ws[n]["w"]) in FILLER for n in range(i, j + 1)): doubt.append({"from": i, "to": j, "heard": heard, "now": " ".join(q)})
     return ws
 ws = fixed(); show = lambda i: " ".join(p["w"] for p in ws[i]["parts"]) if ws[i]["parts"] is not None else ws[i]["w"]
 
 # the speaker stumbles, says so, and says it again: "বাংলা ক্যা... ধুর! আবার বলি। বাংলা ক্যাপশন"
-CL = re.compile(r"(?:[\u0985-\u09b9\u09ce\u09dc-\u09df]\u09bc?(?:\u09cd[\u0995-\u09b9]\u09bc?)*)[\u09be-\u09cc\u0981-\u0983\u09d7]*|.")                     # one Bangla letter with everything that belongs to it
 def broken(x, y):
     """the word broke off: the recogniser guesses an ending for it ("ক্যাট"). Only what it shares with the word that comes later was really said ("ক্যা")"""
     p, q = CL.findall(x), CL.findall(y); n = 0
@@ -95,8 +99,20 @@ if a.cmd == "propose":
     print("\nEdit cuts.json: strongest line first, then  cut.py apply"); raise SystemExit
 
 # ---- apply: word ranges -> pieces of the base clip, cut on whole frames -------------------------------------------------------------
+T = P(a.proj, "cuts.txt"); also = []
+if os.path.exists(T):                                                        # the short way: one range per line, in the order it should play
+    old = jload(P(a.proj, "cuts.json"), {"keep": []}); keep = []
+    for ln in open(T, encoding="utf-8-sig"):
+        ln = ln.split("#")[0].strip(); x = re.match(r"also\s+(\d+)\s*-\s*(\d+)$", ln)
+        if x: also.append((ws[int(x[1])]["s"], ws[int(x[2])]["e"])); continue
+        m = re.match(r"(\d+)\s*-\s*(\d+)(?:\s+hold\s*=?\s*([\d.]+))?$", ln) if ln else None
+        if ln and not m: die(f"cuts.txt: can't read {ln!r}. One range per line, like  12-20")
+        if m: keep.append({"from": int(m[1]), "to": int(m[2]), "text": " ".join(filter(None, (show(i) for i in range(int(m[1]), int(m[2]) + 1) if i in ws))), **({"hold": float(m[3])} if m[3] else {})})
+    if keep: jsave(P(a.proj, "cuts.json"), {**{k: v for k, v in old.items() if k != "keep"}, "keep": keep + [{**q, "drop": True} for q in old["keep"] if "slip" in q]})
 C = jload(P(a.proj, "cuts.json")); mg = float(C.get("max_gap", .26)); HEAD, TAIL = C.get("head", .06), C.get("tail", .12); pieces = []; base = P(a.proj, "base.mp4")
-v = next(s for s in probe(base)["streams"] if s["codec_type"] == "video"); nf = int(v["nb_frames"])
+B = jload(P(a.proj, ".base.json"), {})
+if B: nf, dim = B["n"], B["size"]
+else: v = next(s for s in probe(base)["streams"] if s["codec_type"] == "video"); nf, dim = int(v["nb_frames"]), [int(v["width"]), int(v["height"])]
 for q in C["keep"]:
     if q.get("drop"): continue
     for n in ("from", "to"):
@@ -110,6 +126,8 @@ for q in C["keep"]:
         fs, fe = round(s * FPS), min(nf, max(round(e * FPS), round(s * FPS) + 3))
         if pieces and pieces[-1]["src"] + pieces[-1]["n"] >= fs > pieces[-1]["src"]: pieces[-1]["n"] = fe - pieces[-1]["src"]; pieces[-1]["ids"] += g      # nothing was removed between them
         else: pieces.append({"src": fs, "n": fe - fs, "ids": list(g)})
+# only the pieces of the clip that are played (and a slip, in case it is shown) go into the working copy
+segs = ready(a.proj, segs_of([(p["src"], p["src"] + p["n"]) for p in pieces] + [(int(s * FPS) - 6, int(e * FPS) + 45) for s, e in also + [(ws[q["from"]]["s"], ws[q["to"]]["e"]) for q in C["keep"] if "slip" in q]], nf))
 import wave
 w = wave.open(P(a.proj, "voice.wav")); sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32); out, t, nw, cuts = [], 0, [], []
 fd = int(.008 * sr); ramp = np.linspace(0, 1, fd, dtype=np.float32)
@@ -119,8 +137,9 @@ for k, p in enumerate(pieces):
     for i in p.pop("ids"):
         for z in (ws[i]["parts"] if ws[i]["parts"] is not None else [ws[i]]): nw.append({"i": len(nw), "raw": i, "w": z["w"], "s": round(max(t / FPS, z["s"] + off), 3), "e": round(min((t + p["n"]) / FPS, z["e"] + off), 3), "piece": k})
     t += p["n"]
+for p in pieces: p["raw"] = p["src"]; p["src"] = packed(segs, p["src"])
 y = np.concatenate(out).clip(-32768, 32767).astype(np.int16); w = wave.open(P(a.proj, "voice_cut.wav"), "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(y.tobytes()); w.close()
-jsave(P(a.proj, "cut.json"), {"fps": FPS, "dur": round(t / FPS, 4), "base": [int(v["width"]), int(v["height"])], "pieces": pieces, "cuts": cuts, "words": nw})
+jsave(P(a.proj, "cut.json"), {"fps": FPS, "dur": round(t / FPS, 4), "base": dim, "segs": segs, "doubt": [{"s": t0, "heard": d["heard"], "now": d["now"]} for d in doubt for t0 in [next((z["s"] for z in nw if d["from"] <= z["raw"] <= d["to"]), next((z["e"] for z in reversed(nw) if z["raw"] < d["from"]), None))] if t0 is not None and any(q["from"] <= d["from"] <= q["to"] for q in C["keep"] if not q.get("drop"))], "pieces": pieces, "cuts": cuts, "words": nw})
 print(f"{W['dur']:.1f}s -> {t / FPS:.1f}s in {len(pieces)} pieces\n")
 for k in range(len(pieces)): q = [z for z in nw if z["piece"] == k] or [{"s": 0, "i": "-", "w": "(no caption)"}]; print((f"cut{k:<3}" if k else "start ") + f" {q[0]['s']:6.2f}s  " + " ".join(f"w{z['i']}:{z['w']}" for z in q))
 if a.preview:

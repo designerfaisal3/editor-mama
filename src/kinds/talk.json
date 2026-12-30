@@ -1,0 +1,55 @@
+{
+ "bn": "কথা বলা / মতামত",
+ "about": "one person, an opinion, an experience, advice",
+ "signs": [
+  "আমি",
+  "মনে",
+  "ভাই",
+  "বিশ্বাস",
+  "অভিজ্ঞতা",
+  "কথা",
+  "বলি",
+  "মতামত",
+  "আমার"
+ ],
+ "edit": {
+  "captions": {
+   "style": "mark"
+  },
+  "look": {
+   "grade": "clean"
+  },
+  "zoom": {
+   "wide": 1.0,
+   "tight": 1.13,
+   "creep": 0.03
+  }
+ },
+ "plan": {
+  "hook": [
+   "behind",
+   "stack"
+  ],
+  "strong": [
+   "stack",
+   "full",
+   "behind",
+   "punch"
+  ],
+  "ground": [
+   "ink",
+   "main"
+  ],
+  "small": [
+   "pop",
+   "punch"
+  ],
+  "fx": [
+   "puddle",
+   "leak",
+   "whip"
+  ],
+  "every": 3.6,
+  "card": "ink"
+ }
+}

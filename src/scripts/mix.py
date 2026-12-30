@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """mix.py: voice first, sounds on the frame they belong to, music that ducks. Writes mix.wav at -14 LUFS (edit.json "lufs" to change). render.py calls this."""
 import argparse, wave
 from bre import *

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """check.py: look for the faults a viewer would notice, before the user does.
 
   python3 scripts/check.py reels/x                      # the plan
@@ -20,16 +22,16 @@ for t in np.arange(.1, pl["dur"], .2):
     cap = [o for o in tx if o["where"] == "caption"]; sc = [o for o in tx if o["where"] == "scene"]; hd = pl["face"]; pc = pl["pieces"][sum(c <= t for c in pl["cuts"])]; full = kind not in ("card", "full", "broll", "end") and pc.get("view", "full") == "full"
     for o in tx:
         n = o["text"][:24]; x0, x1, y0, y1 = o["x"] / W, (o["x"] + o["w"]) / W, o["y"] / H, (o["y"] + o["h"]) / H
-        if o["where"] == "scene" and kind != "behind" and o["size"] < 40 * U: note(("sz", n), t, f"\"{n}\" is {o['size']:.0f}px, too small on a phone", F)
-        if kind != "behind" and (x0 < -.005 or x1 > 1.005): note(("x", n), t, f"\"{n}\" runs off the side", F)
+        if o["where"] == "scene" and kind not in ("behind", "burst") and o["size"] < 40 * U: note(("sz", n), t, f"\"{n}\" is {o['size']:.0f}px, too small on a phone", F)
+        if kind not in ("behind", "burst") and (x0 < -.005 or x1 > 1.005): note(("x", n), t, f"\"{n}\" runs off the side", F)
         if y0 + o["h"] / H * .15 < lo or y1 - o["h"] / H * .15 > hi: note(("y", n), t, f"\"{n}\" sits under the app's own buttons (keep text between {lo:.0%} and {hi:.0%} of the height)", Wn)
-    if cap and sc and kind != "behind":
+    if cap and sc and kind not in ("behind", "burst"):
         c0, c1 = min(o["y"] for o in cap), max(o["y"] + o["h"] for o in cap); cx0, cx1 = min(o["x"] for o in cap), max(o["x"] + o["w"] for o in cap)
         for o in sc:
             if min(c1, o["y"] + o["h"] * .85) - max(c0, o["y"] + o["h"] * .15) > 10 * U and min(cx1, o["x"] + o["w"]) - max(cx0, o["x"]) > 10 * U: note(("ov", o["text"][:20]), t, f"captions cross \"{o['text'][:24]}\"", F)
     if talk and kind not in ("full", "broll", "end"):                            # where the chin really is on screen, also when the speaker sits in a card
         sh = next(q for q in reversed(pl["shots"]) if t >= q["s"] - 1e-6); M = fit(bw, bh, st["video"], sh["fx"], sh["fy"], .40); hh = sh["fh"] * bh * M[1, 1]; cy = sh["fy"] * bh * M[1, 1] + M[1, 2]; cx = sh["fx"] * bw * M[0, 0] + M[0, 2]
-        for o in cap + (sc if kind not in ("behind", "card") else []):
+        for o in cap + (sc if kind not in ("behind", "card", "burst", "quote") else []):
             if o["y"] + o["h"] * .2 < cy + hh * .42 and o["y"] + o["h"] * .8 > cy - hh * .15 and o["x"] < cx + hh * .25 and o["x"] + o["w"] > cx - hh * .25: note(("fc", o["where"], kind), t, f"{o['where']} text \"{o['text'][:20]}\" is on the face", F if o["where"] == "scene" or tall else Wn)
     elif full and not talk:
         h = next((s["head"] for s in pl["scenes"] if s["s"] <= t < s["e"]), None); top, bot = (h["top"], h["bottom"]) if h else (hd[1] - hd[2] / 2, hd[1] + hd[2] / 2)
@@ -57,8 +59,18 @@ for s in pl["scenes"]:
 ov.close(); w = pl["words"]; ev = sorted({round(x, 2) for x in [s["s"] for s in pl["scenes"]] + [s["e"] for s in pl["scenes"]] + [f["t"] for f in pl["fx"]] + pl["cuts"] + [p["s"] for p in pl["punches"]] + [q for s in pl["scenes"] for q in s.get("at_items", [])]} | {0, pl["dur"]})
 if w and w[0]["s"] > .4 and not any(s["s"] < .4 for s in pl["scenes"]): F.append(f"speech starts at {w[0]['s']:.1f}s: the first word should land inside 0.4s")
 if not any(x < 2.6 for x in ev[1:]): Wn.append("nothing changes on screen in the first 2.6s, the part that decides if people stay")
+K = jload(os.path.join(SKILL, "kinds", pl.get("kind", "") + ".json"), {"plan": {}})["plan"]; calm = max(5, K.get("every", 0) + 2.5)      # a story may breathe longer than a comedy
 for p, q in zip(ev, ev[1:]):
-    if q - p > 5: Wn.append(f"{p:.1f}-{q:.1f}s  nothing changes for {q - p:.1f}s")
+    if q - p > calm: Wn.append(f"{p:.1f}-{q:.1f}s  nothing changes for {q - p:.1f}s")
+# the lines that carry the reel must be seen to carry it
+key = set(pl["captions"].get("key", [])); shown = lambda a, b: any(s["s"] < b and s["e"] > a and s["type"] not in ("progress", "wave", "tag", "headline") for s in pl["scenes"]) or any(a - .1 <= p["s"] < b for p in pl["punches"])
+for q in pl.get("strong", []):
+    if q["e"] <= pl["voice_dur"] and not shown(q["s"], q["e"]): F.append(f"{q['s']:.1f}s  a strong line passes with captions only: \"{' '.join(x['w'] for x in w if q['s'] - .01 <= x['s'] < q['e'])[:60]}\". Give it a scene or a push-in, or take it out of \"strong\"")
+if pl["captions"].get("style") != "off" and w:
+    r = len(key) / len(w)
+    if r > .38: F.append(f"{r:.0%} of the words are highlighted: when everything stands out, nothing does. Keep it under a quarter")
+    elif pl["captions"].get("style") == "pill" and pl["dur"] > 15: Wn.append("the `pill` caption puts a box on every word, so the important ones don't stand out: `mark` or `key` shows them")
+    elif not key: Wn.append("no caption word is highlighted: put the words that matter in captions.key")
 big = sum(s["e"] - s["s"] for s in pl["scenes"] if s["type"] in ("full", "broll", "end")); 
 if big > .4 * pl["dur"]: Wn.append(f"the speaker is off screen {big / pl['dur']:.0%} of the time")
 for k in FX:

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """make_hdr.py: writes engine/hlg.cube, the colour table that turns iPhone HDR (HLG, BT.2020) into normal video colour (BT.709).
 Every ffmpeg can read it, so no special build is needed. HLG is made to be read as a normal picture; only the primaries need moving.
 """

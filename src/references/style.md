@@ -1,6 +1,13 @@
 # Taste and dose
 
-The look is **minimal**: the face, one colour, big Bangla type, and long stretches where only the captions move. The effects feel expensive because they are few.
+A reel feels expensive when the right things stand out and the rest stays quiet. So first find **what matters**, then spend the effects there. An effect on a weak line is noise; a strong line with nothing on it is a mistake.
+The numbers below fit `talk`; `kinds.md` says how the other kinds differ.
+
+## Highlights
+- **Every strong line gets a moment**: a scene, big type or a push-in. `check.py` fails when one passes with plain captions.
+- **One to three words in a line carry it.** Those get the colour, the others stay white. The words: a number with its unit, a result, a name, the thing itself, the word that turns the sentence. Never the small helpers.
+- **Rank them.** The best line gets the biggest scene in the reel. If five things are equally big, none is.
+- Show the meaning, not the sentence: "পুরা রাত শেষ" is a moon and a clock, not three words in a box.
 
 ## A shape that works (30-45 s)
 1. **0-3 s, the hook.** The face and voice from the first frame. One accent at most: a `pop`, a `punch`, or `behind` on the word that stings. No logo, no greeting.
@@ -11,14 +18,14 @@ The look is **minimal**: the face, one colour, big Bangla type, and long stretch
 5. **The end.** `end` with one action, or stop on the last word and let it loop.
 
 ## Dose, per 30 seconds
-- Something changes every 2-4 s (a cut counts), but at most 4-6 scenes that own the frame.
+- Something changes every 2-4 s (a cut counts). 4-7 scenes that own the frame.
 - `behind` once or twice. `puddle` once. `shake` once or twice. `leak` and `whip` two or three between them.
 - The face on screen at least 60 % of the time. People follow a person.
-- Leave one stretch of 3 s or more with captions only. The next effect needs it.
+- Leave one quiet stretch of about 3 s, on a line that is not a strong one. The next effect needs it.
 
 ## Choosing a scene
 Ask what the sentence does. Names a thing: `pop`. Shocks: `behind` + `shake`. Lists: `card` list. Contrasts: `compare`. Quotes someone: `chat`. Shows proof: `media` or `broll` with
-a real screenshot. Sums up: `stack`. If a sentence needs nothing, give it nothing.
+a real screenshot. A price: `price`. An app: `device`, `prompt`. A line to remember: `stack` or `quote`. The punchline: `burst`. A new point: `step`.
 
 ## Colour and type
 - One main colour. `ink` and `paper` grounds already carry a trace of it. Use `main` as a ground once, twice at most.

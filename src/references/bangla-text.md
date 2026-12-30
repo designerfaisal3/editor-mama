@@ -1,6 +1,6 @@
 # Bangla on screen
 
-- **Spelling first.** Write standard Bangla even where the recogniser wrote what it heard: সেকেন্ড, ভিডিও, স্ক্রিন, দ্বিতীয়ত, অপ্রয়োজনীয়, যায়. If a dialect is used on purpose, keep it.
+- **Spelling first.** Write standard Bangla even where the recogniser wrote what it heard: সেকেন্ড, ভিডিও, স্ক্রিন, দ্বিতীয়ত, অপ্রয়োজনীয়, যায়, কী কী (not কি কি). If a dialect is used on purpose, keep it.
 - Keep what was said. Captions are not a rewrite; correct the spelling, not the sentence.
 - Names, places, prices, Arabic terms, brand names: check each one. Ask if unsure.
 - English words the speaker says stay the way his audience writes them: "ভিডিও" in Bangla, "ChatGPT" or "iPhone" in English letters.

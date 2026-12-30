@@ -1,6 +1,6 @@
 # Parts made by others
 
-Editor Mama itself is under the MIT licence (`LICENSE`). The parts below keep their own licences.
+Editor Mama itself is under the AGPL-3.0 licence (`LICENSE`, `NOTICE.md`). The parts below keep their own licences.
 
 ## Inside this package
 | part | by | licence |

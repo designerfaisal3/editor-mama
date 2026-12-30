@@ -1,5 +1,5 @@
 {"color": "#FF5A1F", "ratio": "9:16", "font": "anek", "tail": 1.6,
- "captions": {"style": "pill"},
+ "kind": "teach", "captions": {"style": "mark", "key": [3, 9, 10, 17, 22, 29, 33, 38]},
  "scenes": [
   {"type": "pop", "at": "w3", "until": "w6e", "icon": "eye-off", "label": "০ ভিউ?"},
   {"type": "behind", "at": "w9-0.05", "until": "w13e", "text": "৩ সেকেন্ড"},

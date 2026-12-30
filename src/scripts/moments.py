@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """moments.py: for clips that are moments, not a talk (family, travel, events, behind the scenes).
 
   python3 scripts/moments.py reels/x        # reads reels/x/moments.json and the base clip from new_reel.py
@@ -18,7 +20,7 @@ turn: 90 stands a sideways shot up (head pointing right), -90 the other way. Box
 import argparse, wave
 from bre import *
 import cv2
-a = argparse.ArgumentParser(); a.add_argument("proj"); a.add_argument("--sheet", help="only draw the middle of every shot into this picture"); a = a.parse_args(); J = jload(P(a.proj, "moments.json")); ed = jload(P(a.proj, "edit.json")); W, H = SIZES[ed.get("ratio", "9:16")]; T = theme(ed["color"]); src = P(a.proj, "base.mp4"); GAP = 12
+a = argparse.ArgumentParser(); a.add_argument("proj"); a.add_argument("--sheet", help="only draw the middle of every shot into this picture"); a = a.parse_args(); ready(a.proj); J = jload(P(a.proj, "moments.json")); ed = jload(P(a.proj, "edit.json")); W, H = SIZES[ed.get("ratio", "9:16")]; T = theme(ed["color"]); src = P(a.proj, "base.mp4"); GAP = 12
 from bre import _rgb
 gc = np.array([round(c * 255) for c in _rgb(T[J.get("ground", "paper")])], np.uint8)
 fr = Frames(src); TURN = {90: cv2.ROTATE_90_COUNTERCLOCKWISE, -90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180}

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """review.py: a page where the user pauses, draws on the picture and writes what to change.
 
   python3 scripts/review.py reels/x --video draft.mp4                 # review.html, one file: open on a phone or publish as an artifact

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """make_sfx.py: draws every sound effect from scratch into sfx/, so there is nothing to license.
 Each file has a "peak": the moment inside it that must land on the picture. mix.py lines that moment up with the event."""
 import json, os, wave

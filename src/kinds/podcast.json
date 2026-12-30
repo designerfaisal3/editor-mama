@@ -1,0 +1,54 @@
+{
+ "bn": "পডকাস্ট / ইন্টারভিউ",
+ "about": "a long talk or an interview, one or two people at a microphone",
+ "signs": [
+  "পডকাস্ট",
+  "এপিসোড",
+  "গেস্ট",
+  "ইন্টারভিউ",
+  "প্রশ্ন",
+  "জিজ্ঞেস",
+  "আলোচনা",
+  "উনি",
+  "বলছিলেন",
+  "জার্নি",
+  "গল্পটা"
+ ],
+ "edit": {
+  "captions": {
+   "style": "line",
+   "y": 0.69
+  },
+  "look": {
+   "grade": "warm"
+  },
+  "zoom": {
+   "wide": 1.0,
+   "tight": 1.16,
+   "creep": 0.05
+  },
+  "sfx_db": -8
+ },
+ "plan": {
+  "hook": [
+   "punch"
+  ],
+  "strong": [
+   "quote",
+   "punch"
+  ],
+  "ground": [
+   "ink"
+  ],
+  "small": [
+   "punch"
+  ],
+  "fx": [],
+  "every": 7,
+  "card": "ink",
+  "frame": [
+   "wave"
+  ],
+  "soft": true
+ }
+}

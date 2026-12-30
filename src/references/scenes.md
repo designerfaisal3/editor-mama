@@ -14,7 +14,8 @@ nudge (`"w17-0.1"`). Prefer words: they survive a new cut far better than second
 - `color`: the one main colour. Dark ground, light ground and readable text shades are worked out from it.
 - `font`: `anek` (modern, default) · `serif` (Noto Serif Bengali, calm and literary) · `hind`.
 - `tail`: seconds held after the last word, for an end card.
-- `look`: `{"contrast": 1.05, "sat": 1.08, "bright": 0.02}`, small touches for a flat clip; `"shade": 0.35` darkens the lower part under the captions. `voice`: `{"denoise": 0-20}` (8).
+- `look`: `{"contrast": 1.05, "sat": 1.08, "bright": 0.02}`, small touches for a flat clip; `"grade"`: clean / cool / warm / loud / film, a whole colour mood; `"edge": 0.3` darkens the corners; `"shade": 0.35` darkens the lower part under the captions. `voice`: `{"denoise": 0-20}` (8).
+- `kind`: which look (`kinds.md`). `strong`: [{"from": "w5", "to": "w12"}] the lines that carry the reel; the checker makes sure each gets a moment. `own`: your user's lasting taste.
 - `face`: `[x, y, height]` to overrule the head finder.
 
 ## Scenes: `{"type", "at", "until", ...}`
@@ -32,13 +33,22 @@ lands as it is spoken.
 | `tag` | who is speaking | `name`, `role`, `scale` |
 | `title` | a short line above the picture | `text`, `icon`, `fill` white / ink (ink on a plain ground), `y`, `size` |
 | `end` | closing card | `text`, `handle`, `logo`, `ground` |
+| `quote` | the speaker moves up into a card, one sentence stands below | `text` with `|` for rows, `name`, `size` |
+| `burst` | the speaker as a sticker with a white edge on turning rays | `text` 1-2 words behind the head, `fill` main / ink |
+| `duo` | two people from one wide clip, one above the other | `a`, `b` = [x, y, height of the head], `swap` |
+| `step` | a numbered label at the top | `n`, `text`, `y` |
+| `progress` | thin bar at the top | `marks` [times a new point begins] |
+| `headline` | a news headline that stays | `kicker`, `text`, `y` |
+| `notify` | messages that drop in from above | `items` [{icon, t, sub, at}] |
+| `wave` | the voice as moving bars | `name`, `y` |
 
-`behind`, `full`, `card`, `broll`, `end` each own the frame: they can't overlap. `pop`, `stack`, `tag`, `title` sit on top. Any scene takes `"sfx": false` and
+`behind`, `full`, `card`, `broll`, `end`, `quote`, `burst`, `duo` each own the frame: they can't overlap. The others sit on top.
+`ground` can be `paper`, `ink`, `main`, `glow` (a dark room with light in the main colour) or `grid` (squared paper). Any scene takes `"sfx": false` and
 `"captions": true/false`. A `full` that ends where a `card` starts hands its colour over by itself.
 
 ## Card graphics: `"graphic": ...`
 `icon` {icon} · `list` {items: ["..." or {t, icon, at}]} · `number` {value, prefix, suffix, label} · `compare` {no, yes} · `flow` {items: [{icon, t, at}]} 2-4 steps ·
-`bars` {items: [{t, v, main}], suffix} · `search` {text} · `chat` {items: [{t, me, at}]} · `media` {src, from} · `blooper` {cut, said, from, stamp}
+`bars` {items: [{t, v, main}], suffix} · `search` {text} · `prompt` {text, items: what comes out} an AI box · `device` {frame: browser / phone, src: a real screen recording, url} without `src` a plain sketch · `price` {was, now, note} · `chat` {items: [{t, me, at}]} · `media` {src, from} · `blooper` {cut, said, from, stamp}
 
 `blooper` plays the slip that was cut, beside what was said, and stamps it "কাট!" at `cut` (a word id). With a slip marked in cuts.json it needs nothing else. Otherwise give `from` (`"r43"`, a word
 number from cuts.json, or seconds in the raw clip) and `said` ["বাংলা ক্যা…", "ধুর!"]. Fun for a reel about making videos or an honest behind-the-scenes moment; don't show a slip the speaker would rather hide.
@@ -60,8 +70,9 @@ Give `at` a word id so each item lands when it is named. Icons are Lucide names 
 Each brings its own sound; `"sfx": false` to mute, `strength` 0-1.5, `len` to stretch.
 
 ## Captions
-`style`: `pill` (a coloured block glides from word to word, default) · `pop` (words jump in as spoken) · `clean` (small, quiet, upcoming words dim) · `mark` (a
-highlighter sweeps the `key` words) · `off`. Also `key` [word ids], `y` (0.70), `size` (92), `max_words` (3), `breaks` [word ids that must start a new caption].
+`key` [word numbers] are the words that matter. Every style shows them differently; without them all words look alike.
+`style`: `mark` (a highlighter sweeps the key words, default) · `key` (key words bigger and in the colour) · `outline` (thick black edge, words jump in) · `line` (a whole line, lights up as spoken) · `bar` (on a dark
+band) · `clean` (small and quiet) · `pop` (words jump in) · `pill` (a block glides over *every* word; it hides the key words, so only for very short reels) · `off`. Also `y` (0.70), `size`, `max_words` (3), `breaks` [word numbers that must start a new caption].
 
 ## Zoom
 Every join gets a small change of size by itself, so a jump cut reads as a second camera. `"zoom": {"wide": 1.0, "tight": 1.12, "creep": 0.03}` tunes it.

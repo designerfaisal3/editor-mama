@@ -1,0 +1,59 @@
+{
+ "bn": "খবর / বিশ্লেষণ",
+ "about": "news, current affairs, an explainer with facts",
+ "signs": [
+  "খবর",
+  "সংবাদ",
+  "সরকার",
+  "জানিয়েছে",
+  "জানা",
+  "নির্বাচন",
+  "মন্ত্রী",
+  "আদালত",
+  "দেশ",
+  "রিপোর্ট",
+  "তথ্য",
+  "অনুযায়ী",
+  "ঘটনা",
+  "পুলিশ",
+  "বাজেট",
+  "আন্তর্জাতিক",
+  "শতাংশ"
+ ],
+ "edit": {
+  "captions": {
+   "style": "bar",
+   "y": 0.74
+  },
+  "look": {
+   "grade": "clean"
+  },
+  "zoom": {
+   "wide": 1.0,
+   "tight": 1.08,
+   "creep": 0.02
+  },
+  "sfx_db": -4
+ },
+ "plan": {
+  "hook": [
+   "stack"
+  ],
+  "strong": [
+   "full",
+   "stack"
+  ],
+  "ground": [
+   "ink",
+   "paper"
+  ],
+  "small": [
+   "punch"
+  ],
+  "fx": [
+   "whip"
+  ],
+  "every": 4,
+  "card": "paper"
+ }
+}

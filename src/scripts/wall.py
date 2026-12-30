@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """wall.py: turn the light down behind the speaker. A bright room becomes a calm, darker one, the speaker stays as filmed.
 
   python3 scripts/wall.py reels/x                 # after cut.py and matte.py --face, before edit.json. Then look at the stills

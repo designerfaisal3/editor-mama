@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """matte.py: find the head, and cut the speaker out wherever text stands behind them.
 
   python3 scripts/matte.py reels/x --face      # once after cutting: where the head is in every piece (face.json)
@@ -43,11 +45,15 @@ def finish(im, c, q):
 cut = jload(P(a.proj, "cut.json")); bw, bh = cut["base"]
 
 if a.face:
-    k = min(1, 1080 / min(bw, bh)); sz = (round(bw * k / 2) * 2, round(bh * k / 2) * 2); fr = Frames(P(a.proj, cut.get("file", "base.mp4")), sz); out = []; high = []; FACE = cv2.FaceDetectorYN.create("onnx", np.fromfile(model("face.onnx"), np.uint8), np.empty(0, np.uint8), (320, 320), .6)
-    for p in cut["pieces"]:
+    k = min(1, 540 / min(bw, bh))      # half size is plenty to find a head, and four times as quick
+    sz = (round(bw * k / 2) * 2, round(bh * k / 2) * 2); fr = Frames(P(a.proj, cut.get("file", "base.mp4")), sz); out = []; high = []; FACE = cv2.FaceDetectorYN.create("onnx", np.fromfile(model("face.onnx"), np.uint8), np.empty(0, np.uint8), (320, 320), .6)
+    want = [np.linspace(p["src"] + 1, p["src"] + p["n"] - 2, min(4, max(3, p["n"] // 30))).astype(int) for p in cut["pieces"]]; frames = fr.some([i for w in want for i in w])
+    for w in want:
         got = []
-        for i in np.linspace(p["src"] + 1, p["src"] + p["n"] - 2, min(9, max(3, p["n"] // 12))).astype(int):
-            im = fr.get(int(i)); c0, q0, _ = rough(im); q = finish(im, c0, q0) > .5; q = cv2.morphologyEx(q.astype(np.uint8), cv2.MORPH_OPEN, np.ones((25, 25), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(q)
+        for _ in w:
+            im = next(frames)
+            if im is None: continue
+            c0, q0, _ = rough(im); q = finish(im, c0, q0) > .5; q = cv2.morphologyEx(q.astype(np.uint8), cv2.MORPH_OPEN, np.ones((13, 13), np.uint8)); n, lab, st, _ = cv2.connectedComponentsWithStats(q)
             if n < 2: continue
             c = 1 + int(st[1:, 4].argmax())
             if st[c, 4] < .02 * q.size: continue
@@ -59,13 +65,13 @@ if a.face:
                 got.append((float(np.clip(cx, x + .2 * w, x + .8 * w)) / sz[0], (top + chin) / 2 / sz[1], (chin - top) / sz[1])); continue
             rows = (lab == c).sum(1); top = int(np.flatnonzero(rows > .02 * sz[0])[0]) if (rows > .02 * sz[0]).any() else st[c, 1]
             # no face to be seen (turned away, a hand in front): the head is the part before the outline first narrows into the neck
-            w = np.convolve(rows[top:top + sz[1] // 2], np.ones(21) / 21, "same"); hw = 0; end = None; y = 24
-            while y < len(w) - 24 and not (hw and w[y] < hw * .82): hw = max(hw, w[y]); y += 1
-            if y < len(w) - 24:                                          # past the cheeks: follow it down to the narrowest point
+            w = np.convolve(rows[top:top + sz[1] // 2], np.ones(11) / 11, "same"); hw = 0; end = None; y = 12
+            while y < len(w) - 12 and not (hw and w[y] < hw * .82): hw = max(hw, w[y]); y += 1
+            if y < len(w) - 12:                                          # past the cheeks: follow it down to the narrowest point
                 lo = y
-                while y < len(w) - 24 and w[y] < w[lo] * 1.12: lo = y if w[y] < w[lo] else lo; y += 1
+                while y < len(w) - 12 and w[y] < w[lo] * 1.12: lo = y if w[y] < w[lo] else lo; y += 1
                 end = next(q for q in range(lo + 1) if q > hw * .5 and w[q] <= w[lo] * 1.07)
-            if end is None or end > hw * 1.8: hw = float(np.median(w[12:max(24, int(.10 * sz[1]))])); end = int(hw * 1.3)      # scarf, long hair, no visible neck
+            if end is None or end > hw * 1.8: hw = float(np.median(w[6:max(12, int(.10 * sz[1]))])); end = int(hw * 1.3)      # scarf, long hair, no visible neck
             end = min(end, int(hw * 1.7)); col = np.flatnonzero((lab[top:top + max(4, end)] == c).any(0)); got.append(((col.min() + col.max()) / 2 / sz[0], (top + end / 2) / sz[1], end / sz[1]))
         out.append([round(float(np.median([g[j] for g in got])), 4) for j in range(3)] if got else None); high.append(round(float(min(g[1] - g[2] / 2 for g in got)), 4) if got else None)
     ok = [o for o in out if o]
@@ -74,7 +80,7 @@ if a.face:
 
 src = [i for p in cut["pieces"] for i in range(p["src"], p["src"] + p["n"])]; need = set(src) if a.all else set(map(int, a.frames.split(","))) if a.frames else set()      # --all and --frames are for wall.py
 for s in [] if need else resolve(a.proj)["scenes"]:
-    if s["type"] == "behind" or s.get("order") == "mask": need |= {src[min(f, len(src) - 1)] for f in range(int(s["s"] * FPS), min(len(src), int(s["e"] * FPS) + 2))}
+    if s["type"] in MASKED or s.get("order") == "mask": need |= {src[min(f, len(src) - 1)] for f in range(int(s["s"] * FPS), min(len(src), int(s["e"] * FPS) + 2))}
 D = P(a.proj, "matte"); os.makedirs(D, exist_ok=True); need = sorted(i for i in need if not os.path.exists(P(D, f"{i}.png")))
 if not need: print("masks: nothing new to do"); raise SystemExit
 k = min(1, 1080 / min(bw, bh)); sz = (round(bw * k / 2) * 2, round(bh * k / 2) * 2); fr = Frames(P(a.proj, cut.get("file", "base.mp4")), sz); fr2 = Frames(P(a.proj, cut.get("file", "base.mp4")), sz); t0 = time.time(); done = 0

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """Build dist/Editor-Mama-Pack.zip, the download on the website, from src/ and guide/."""
 import pathlib, shutil, zipfile
 
@@ -40,6 +42,7 @@ def main():
         z.write(pdf, pdf.name)
         z.write(ROOT / "install.py", "install.py")
         z.write(ROOT / "src" / "LICENSE", "LICENSE")
+        z.write(ROOT / "src" / "NOTICE.md", "NOTICE.md")
     print(f"{pack}  v{version}  {pack.stat().st_size / 1e6:.2f} MB")
 
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """make_bed.py: a soft kalimba bed, composed and played here, so there is nothing to license.
 
   python3 scripts/make_bed.py reels/x/bed.wav --len 28 [--bpm 96] [--seed 1]

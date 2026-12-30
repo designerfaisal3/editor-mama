@@ -1,0 +1,60 @@
+{
+ "bn": "বিনোদন / কমেডি",
+ "about": "comedy, reactions, roasts, challenges, funny stories",
+ "signs": [
+  "হাহা",
+  "মজা",
+  "মজার",
+  "হাসি",
+  "পাগল",
+  "ওরে",
+  "বাপরে",
+  "চ্যালেঞ্জ",
+  "রোস্ট",
+  "প্র্যাংক",
+  "কাহিনী",
+  "বউ",
+  "গার্লফ্রেন্ড",
+  "শালা"
+ ],
+ "edit": {
+  "captions": {
+   "style": "outline",
+   "y": 0.72,
+   "max_words": 2
+  },
+  "look": {
+   "grade": "loud"
+  },
+  "zoom": {
+   "wide": 1.0,
+   "tight": 1.24,
+   "creep": 0.02
+  }
+ },
+ "plan": {
+  "hook": [
+   "burst"
+  ],
+  "strong": [
+   "burst",
+   "slam",
+   "behind",
+   "slam"
+  ],
+  "ground": [
+   "main"
+  ],
+  "small": [
+   "pop",
+   "punch"
+  ],
+  "fx": [
+   "shake",
+   "flash",
+   "shake"
+  ],
+  "every": 2.4,
+  "card": "main"
+ }
+}

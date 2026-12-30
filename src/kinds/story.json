@@ -1,0 +1,66 @@
+{
+ "bn": "গল্প / মোটিভেশন",
+ "about": "a story, motivation, something emotional",
+ "signs": [
+  "গল্প",
+  "একদিন",
+  "জীবন",
+  "জীবনে",
+  "স্বপ্ন",
+  "কষ্ট",
+  "হাল",
+  "সফল",
+  "সফলতা",
+  "ব্যর্থ",
+  "মানুষ",
+  "মা",
+  "বাবা",
+  "কান্না",
+  "ভালোবাসা",
+  "মনে",
+  "পড়ে",
+  "ছোটবেলা",
+  "সংগ্রাম",
+  "ধৈর্য",
+  "সময়",
+  "বদলে"
+ ],
+ "edit": {
+  "font": "serif",
+  "captions": {
+   "style": "clean",
+   "size": 78,
+   "y": 0.68
+  },
+  "look": {
+   "grade": "film"
+  },
+  "zoom": {
+   "wide": 1.0,
+   "tight": 1.08,
+   "creep": 0.07
+  },
+  "sfx_db": -8
+ },
+ "plan": {
+  "hook": [
+   "quote"
+  ],
+  "strong": [
+   "quote",
+   "punch"
+  ],
+  "ground": [
+   "ink"
+  ],
+  "small": [
+   "punch"
+  ],
+  "fx": [
+   "leak"
+  ],
+  "every": 7,
+  "card": "ink",
+  "soft": true
+ }
+}

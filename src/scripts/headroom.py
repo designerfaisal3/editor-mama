@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """headroom.py: make room above a head that sits too high, so big text can stand behind it.
 
   python3 scripts/headroom.py reels/x             # after cut.py and matte.py --face. Decides how much by itself

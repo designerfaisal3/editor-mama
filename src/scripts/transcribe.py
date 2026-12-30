@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 Foyzul Islam. Editor Mama, https://github.com/designerfaisal3/editor-mama
 """transcribe.py: Bangla speech -> words with times, free and offline.
 
   python3 scripts/transcribe.py reels/x                      # words.json + transcript.txt
@@ -34,16 +36,21 @@ def close(m, gap):                                                       # fill 
 on = close(on, 12); e = np.flatnonzero(np.diff(np.r_[0, on.astype(int), 0])); runs = [(s / 100, t / 100) for s, t in zip(e[::2], e[1::2]) if t - s >= 6]
 
 d = model("speech-bn")
-r = sherpa_onnx.OnlineRecognizer.from_transducer(tokens=d + "/tokens.txt", encoder=d + "/encoder.onnx", decoder=d + "/decoder.onnx", joiner=d + "/joiner.onnx", num_threads=min(4, os.cpu_count() or 2), decoding_method="modified_beam_search", max_active_paths=8)
+r = sherpa_onnx.OnlineRecognizer.from_transducer(tokens=d + "/tokens.txt", encoder=d + "/encoder.onnx", decoder=d + "/decoder.onnx", joiner=d + "/joiner.onnx", num_threads=1, decoding_method="modified_beam_search", max_active_paths=8)
 # one phrase at a time: over a whole clip the model can lose a few words after a long pause
 phr = []
 for q in runs:
     if phr and q[0] - phr[-1][1] < .45 and q[1] - phr[-1][0] < 22: phr[-1][1] = q[1]
     else: phr.append(list(q))
-words = []; lost = []
-for p0, p1 in phr:
-    o = max(0, p0 - .15); s = r.create_stream(); s.accept_waveform(16000, np.r_[np.zeros(4800, np.float32), x[int(o * 16000):int((p1 + .2) * 16000)], np.zeros(12800, np.float32)]); s.input_finished(); new = True; k0 = len(words)
+words = []; lost = []; heard = {}
+def listen(k):
+    p0, p1 = phr[k]; o = max(0, p0 - .15); s = r.create_stream(); s.accept_waveform(16000, np.r_[np.zeros(4800, np.float32), x[int(o * 16000):int((p1 + .2) * 16000)], np.zeros(12800, np.float32)]); s.input_finished()
     while r.is_ready(s): r.decode_stream(s)
+    heard[k] = s
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(min(8, os.cpu_count() or 2)) as ex: list(ex.map(listen, sorted(range(len(phr)), key=lambda k: phr[k][0] - phr[k][1])))      # every core takes a phrase, the longest first
+for k, (p0, p1) in enumerate(phr):
+    o = max(0, p0 - .15); s = heard[k]; new = True; k0 = len(words)
     for tok, t in zip(r.tokens(s), r.timestamps(s)):
         t = min(max(0, t - .3) + o, p1)
         if tok.startswith(" "): new = True
