@@ -69,6 +69,14 @@ def imr(path, flag=1):
     import cv2; return cv2.imdecode(np.fromfile(path, np.uint8), flag) if os.path.exists(path) else None
 def imw(path, im, opt=()):
     import cv2; ok, b = cv2.imencode(os.path.splitext(path)[1], im, list(opt)); b.tofile(path) if ok else die(f"can't write {path}")
+def masks_back(proj, dark=False):
+    """wall.py improves the masks while it darkens the room; matte.py's own masks wait in matte/plain, and here they come back. dark: the dark picture was finished, so a mask that has
+    no plain one was cut from it and goes. No matte/plain at all: a project from before 0.11.3, where the masks may have been changed for good, so they are made again"""
+    D = P(proj, "matte"); O = P(D, "plain")
+    if not os.path.isdir(O): shutil.rmtree(D, ignore_errors=True); return
+    own = set(os.listdir(O))
+    if dark: [os.remove(P(D, m)) for m in os.listdir(D) if m.endswith(".png") and m not in own]
+    for m in own: os.replace(P(O, m), P(D, m))
 
 MIRROR = os.environ.get("EDITOR_MAMA_MIRROR", "https://github.com/designerfaisal3/editor-mama-models")
 def mirror(name, dst):
@@ -159,8 +167,9 @@ def ready(proj, want=None):
         f = P(proj, "segs", "list.txt")
         with open(f, "w", encoding="utf-8") as o: o.write("".join(f"file '{k:04d}.mp4'\n" for k in want))
         run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", f, "-c", "copy", P(proj, "base.new.mp4")]); os.replace(P(proj, "base.new.mp4"), dst)
+        dark = os.path.exists(P(proj, "base_bright.mp4")); known = os.path.isdir(P(proj, "matte", "plain")); masks_back(proj, dark) if dark or known else None
         if old and os.path.isdir(P(proj, "matte")):                                                       # the masks that were made stay good: they only get their new frame number
-            box = P(proj, "matte.new"); os.makedirs(box, exist_ok=True)
+            box = P(proj, "matte.new"); os.makedirs(P(box, "plain") if known else box, exist_ok=True)
             for m in os.listdir(P(proj, "matte")):
                 i = int(m[:-4]) if m[:-4].isdigit() else -1; q = old[i // SEG] if 0 <= i // SEG < len(old) else None
                 if q in want: os.replace(P(proj, "matte", m), P(box, f"{want.index(q) * SEG + i % SEG}.png"))
